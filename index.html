@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Compiler</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="codemirror-5.65.20/lib/codemirror.css">
+    <script src="codemirror-5.65.20/lib/codemirror.js"></script>
+    <script src="codemirror-5.65.20/mode/clike/clike.js"></script>
+    <link rel="stylesheet" href="codemirror-5.65.20/theme/dracula.css">
+    <script src="codemirror-5.65.20/addon/edit/closebrackets.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <script src="codemirror-5.65.20/mode/python/python.js"></script>
+    
+
+</head>
+<body>
+<div class="row m-3">
+  <div class="col">
+
+    <div class="d-flex justify-content-between mb-2  bg-dark rounded p-2">
+
+    <div class="col-sm-3 w-25">
+    <label class="visually-hidden" for="specificSizeSelect">Preference</label>
+    <select class="form-select" id="specificSizeSelect">
+      <option selected>Choose...</option>
+      <option value="1">cpp</option>
+      <option value="2">java</option>
+      <option value="3">python</option>
+    </select>
+  </div>
+
+  
+  <div>
+    <button type="button" class="btn btn-success">coding sprint</button>
+    <button type="button" class="btn btn-success" id="runBtn"><i class="bi bi-play-fill"></i></button> // Run button
+  </div>
+
+    </div>
+    <textarea type="text" id="editor" class="form-control"aria-label="First name"></textarea>
+  </div>
+
+
+  <div class="col d-flex flex-column rounded bg-dark px-4">
+    <div class="h-50">
+        <label for="Input" class="text-light mt-4 mb-2">Input</label>
+        <textarea type="text" class="form-control h-75" id="inputArea" aria-label="Last name"></textarea>
+    </div>
+    
+    <div class="h-50">
+        <label for="Output" class="text-light mb-2">Output</label>
+        <textarea type="text" class="form-control h-75" id="outputArea" aria-label="Last name"></textarea>
+    </div>
+    
+</div>
+</div>
+
+
+</body>
+
+<script>
+    var editor = CodeMirror.fromTextArea(document.getElementById("editor"), {
+        mode: "text/x-c++src",
+        theme: "dracula",
+        lineNumbers: true,
+        autocloseBrackets: true,
+
+    })
+
+    var width = window.innerWidth;
+    editor.setSize(0.7*width, "500");
+
+    var option=document.getElementById("specificSizeSelect");
+    option.addEventListener("change",function(){
+
+
+        if(option.value=="2"){
+            editor.setOption("mode","text/x-java");
+        }
+        else if(option.value=="1"){
+            editor.setOption("mode","text/x-c++src");
+        }
+        else if(option.value=="3"){
+            editor.setOption("mode","text/x-python");
+        }
+
+    });
+
+    // Run button event listener  
+    var runBtn = document.getElementById("runBtn");
+    var inputArea = document.getElementById("inputArea");
+    var outputArea = document.getElementById("outputArea");
+
+    runBtn.addEventListener("click", async function() {
+        var code = editor.getValue();
+        var input = inputArea.value;
+        var lang = "";
+        //"Cpp", "Java", or "Python"
+
+        // Get selected language
+        if(option.value == "1") {
+            lang = "Cpp";
+        } else if(option.value == "2") {
+            lang = "Java";
+        } else if(option.value == "3") {
+            lang = "Python";
+        } else {
+            outputArea.value = "Please select a language first!";
+            return;
+        }
+
+        // Clear previous output
+        outputArea.value = "Compiling...";
+
+        try {
+            const response = await fetch("/compile", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    code: code,
+                    input: input,
+                    lang: lang
+                })
+            });
+
+            const result = await response.json();
+            outputArea.value = result.output || result.error || "No output";
+        } catch(error) {
+            outputArea.value = "Error: " + error.message;
+        }
+    });
+
+</script>
+
+</html>
